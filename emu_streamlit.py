@@ -158,7 +158,6 @@ def run_search(api, store, boards, force=False):
     no = st.session_state.train_no.strip().upper()
     if not no:
         return
-    st.session_state.train_no = no
 
     if st.session_state.offline and not force:
         d = store.find_by_train(no)
@@ -258,7 +257,7 @@ def main():
     if st.session_state.pending_search:
         ps = st.session_state.pending_search
         st.session_state.pending_search = None
-        st.session_state.train_no = ps["train_no"]
+        st.session_state.train_no = ps["train_no"].strip().upper()
         if "offline" in ps:
             st.session_state.offline = ps["offline"]
         run_search(api, store, boards, force=ps.get("force", False))
