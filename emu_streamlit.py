@@ -114,6 +114,7 @@ def init_state():
         "line_dialog_rail": "",
         "station_search_res": [],
         "pending_confirm": None,
+        "pending_search": None,
         "excel_bytes": None,
     }
     for k, v in defaults.items():
@@ -253,6 +254,15 @@ def main():
     has_depot = bool(store.d["vehicles"] or store.d["rules"])
     dindex = core.DepotIndex(store, core.NET.cache) if has_depot else None
 
+    # Apply any queued search triggered by widgets lower down on the previous run
+    if st.session_state.pending_search:
+        ps = st.session_state.pending_search
+        st.session_state.pending_search = None
+        st.session_state.train_no = ps["train_no"]
+        if "offline" in ps:
+            st.session_state.offline = ps["offline"]
+        run_search(api, store, boards, force=ps.get("force", False))
+
     # --- Top Search & Global Controls ---
     c1, c2, c3, c4, c5, c6 = st.columns([2, 1, 1.3, 1.8, 1.6, 1.5])
     with c1:
@@ -295,8 +305,7 @@ def main():
             if b_yes.button(tl("はい"), key="confirm_yes"):
                 st.session_state.pending_confirm = None
                 if pc["type"] == "research_train":
-                    st.session_state.train_no = pc["no"]
-                    run_search(api, store, boards, force=True)
+                    st.session_state.pending_search = {"train_no": pc["no"], "force": True}
                     st.rerun()
             if b_no.button(tl("いいえ"), key="confirm_no"):
                 st.session_state.pending_confirm = None
@@ -649,9 +658,7 @@ def main():
                             store.d["diagrams"][r["label"]], tl("{0} の運用を表示しています。", r["day"])
                         )
                     else:
-                        st.session_state.train_no = r["trains"][0]
-                        st.session_state.offline = False
-                        run_search(api, store, boards)
+                        st.session_state.pending_search = {"train_no": r["trains"][0], "offline": False}
                     st.rerun()
 
     # ============================================================ TAB 4: 保存済み
@@ -794,8 +801,7 @@ def main():
                 if d:
                     show_saved_diagram(d, tl("{train} が入っている運用を表示しています。", train=sel_tr13))
                 else:
-                    st.session_state.train_no = sel_tr13
-                    run_search(api, store, boards)
+                    st.session_state.pending_search = {"train_no": sel_tr13}
                 st.rerun()
 
     # ============================================================ TAB 6: 発車表
@@ -941,8 +947,7 @@ def main():
 
             da1, da2, da3, da4, da5 = st.columns(5)
             if da1.button(tl("この列車の運用を検索"), use_container_width=True, key="w_auto_45"):
-                st.session_state.train_no = sel_tr
-                run_search(api, store, boards)
+                st.session_state.pending_search = {"train_no": sel_tr}
                 st.rerun()
             if da2.button(tl("充当履歴を取得"), use_container_width=True, key="w_auto_46"):
                 try:
