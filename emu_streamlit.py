@@ -15,15 +15,42 @@ import i18n
 from i18n import tl
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-STORE_PATH = os.path.join(APP_DIR, "emu_data.json")
+
+
+def _get_writable_dir() -> str:
+    # Prefer APP_DIR if writable (e.g. local run); otherwise use /tmp on Streamlit Cloud
+    probe = os.path.join(APP_DIR, ".write_test")
+    try:
+        with open(probe, "w") as f:
+            f.write("ok")
+        os.remove(probe)
+        return APP_DIR
+    except OSError:
+        data_dir = os.path.join(tempfile.gettempdir(), "china_emu_data")
+        os.makedirs(data_dir, exist_ok=True)
+        # Copy seed JSON files from APP_DIR if present and not yet in data_dir
+        for fname in os.listdir(APP_DIR):
+            if fname.endswith(".json"):
+                dst = os.path.join(data_dir, fname)
+                if not os.path.exists(dst):
+                    try:
+                        with open(os.path.join(APP_DIR, fname), "rb") as sf, open(dst, "wb") as df:
+                            df.write(sf.read())
+                    except OSError:
+                        pass
+        return data_dir
+
+
+DATA_DIR = _get_writable_dir()
+STORE_PATH = os.path.join(DATA_DIR, "emu_data.json")
 BOARDS_PATH = os.path.join(
-    APP_DIR,
+    DATA_DIR,
     "boards.json" if i18n.data_locale() == "jajp" else f"boards_{i18n.data_locale()[:2]}.json",
 )
 SEED_BOARDS_PATH = os.path.join(APP_DIR, "boards.json") if i18n.data_locale() != "jajp" else None
-LEGACY_BOARD_PATH = os.path.join(APP_DIR, "departure_board.json")
-CACHE_PATH = os.path.join(APP_DIR, "http_cache.sqlite")
-SETTINGS_PATH = os.path.join(APP_DIR, "settings.json")
+LEGACY_BOARD_PATH = os.path.join(DATA_DIR, "departure_board.json")
+CACHE_PATH = os.path.join(DATA_DIR, "http_cache.sqlite")
+SETTINGS_PATH = os.path.join(DATA_DIR, "settings.json")
 
 DEPOT_ALL, DEPOT_NONE = tl("すべて"), tl("(所属不明)")
 TL_DG, TL_ALL = tl("運用に入っている列車"), tl("すべて(照合済み・発車表を含む)")
@@ -31,13 +58,33 @@ TL_DG, TL_ALL = tl("運用に入っている列車"), tl("すべて(照合済み
 
 @st.cache_resource
 def get_backend():
+    import sqlite3
+
     store = core.Store(STORE_PATH)
     boards = core.BoardSet.load(
         BOARDS_PATH,
         LEGACY_BOARD_PATH if i18n.data_locale() == "jajp" else None,
         SEED_BOARDS_PATH,
     )
-    core.NET.configure(CACHE_PATH, SETTINGS_PATH)
+    try:
+        core.NET.configure(CACHE_PATH, SETTINGS_PATH)
+    except sqlite3.OperationalError:
+        # Fallback to in-memory SQLite if disk SQLite cannot be opened/written
+        core.NET.configure(":memory:", SETTINGS_PATH)
+
+    # Ensure thread-safe SQLite connection across Streamlit script reruns/threads
+    if core.NET.cache is not None and getattr(core.NET.cache, "db", None) is not None:
+        db_path = getattr(core.NET.cache, "path", CACHE_PATH)
+        try:
+            core.NET.cache.db.close()
+            conn = sqlite3.connect(db_path, check_same_thread=False, timeout=30.0)
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA busy_timeout=30000;")
+            core.NET.cache.db = conn
+        except sqlite3.OperationalError:
+            conn = sqlite3.connect(":memory:", check_same_thread=False)
+            core.NET.cache.db = conn
+
     api = core.Api(records=core.NET.cache)
     return store, boards, api
 
