@@ -219,12 +219,12 @@ def main():
     with c4:
         st.write("")
         st.write("")
-        if st.button(tl("検索"), type="primary", use_container_width=True):
+        if st.button(tl("検索"), type="primary", use_container_width=True, key="w_auto_9"):
             run_search(api, store, boards)
     with c5:
         lang_names = list(i18n.LANGS.values())
         cur_lang_name = i18n.LANGS[i18n.LANG]
-        sel_lang = st.selectbox(tl("言語"), lang_names, index=lang_names.index(cur_lang_name))
+        sel_lang = st.selectbox(tl("言語"), lang_names, index=lang_names.index(cur_lang_name), key="w_auto_10")
         if sel_lang != cur_lang_name:
             code = next((k for k, v in i18n.LANGS.items() if v == sel_lang), i18n.LANG)
             core.NET.settings.d["lang"] = code
@@ -236,7 +236,7 @@ def main():
     with c6:
         st.write("")
         st.write("")
-        if st.button(tl("発車表を更新"), use_container_width=True):
+        if st.button(tl("発車表を更新"), use_container_width=True, key="w_auto_11"):
             fetch_boards_sync(boards, list(boards.boards) or [core.DEFAULT_KID], force=True)
             st.rerun()
 
@@ -280,7 +280,7 @@ def main():
             tl("この運用を保存"),
             disabled=(st.session_state.result is None),
             use_container_width=True,
-        ):
+         key="w_auto_12"):
             res = st.session_state.result
             sim = store.find_similar(res)
             if sim:
@@ -303,22 +303,22 @@ def main():
             )
         ):
             sc1, sc2, sc3 = st.columns(3)
-            if sc1.button(tl("上書き更新する")):
+            if sc1.button(tl("上書き更新する"), key="w_auto_30"):
                 did = store.save(st.session_state.result, sim)
                 del st.session_state["save_sim_id"]
                 st.session_state.status_msg = tl("保存しました: {name}", name=core.diagram_name(did))
                 st.rerun()
-            if sc2.button(tl("別の運用として保存する")):
+            if sc2.button(tl("別の運用として保存する"), key="w_auto_31"):
                 did = store.save(st.session_state.result, None)
                 del st.session_state["save_sim_id"]
                 st.session_state.status_msg = tl("保存しました: {name}", name=core.diagram_name(did))
                 st.rerun()
-            if sc3.button(tl("キャンセル")):
+            if sc3.button(tl("キャンセル"), key="w_auto_32"):
                 del st.session_state["save_sim_id"]
                 st.rerun()
 
     with g2:
-        if st.button(tl("Excelに出力…"), use_container_width=True):
+        if st.button(tl("Excelに出力…"), use_container_width=True, key="w_auto_13"):
             if not store.d["diagrams"]:
                 st.warning(tl("保存済みの運用がありません。先に検索して保存してください。"))
             else:
@@ -356,7 +356,7 @@ def main():
                 file_name="china_emu_diagrams.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 use_container_width=True,
-            )
+             key="w_auto_33")
 
     with g3:
         with st.popover(tl("取得間隔・保存データ…"), use_container_width=True):
@@ -439,7 +439,7 @@ def main():
             if leg_trains:
                 lc1, lc2 = st.columns([2, 4])
                 sel_leg_tr = lc1.selectbox(tl("停車駅・詳細を見る列車"), leg_trains, key="leg_tr_pick")
-                if lc2.button(tl("この列車の停車駅・詳細を表示")):
+                if lc2.button(tl("この列車の停車駅・詳細を表示"), key="w_auto_62"):
                     st.session_state.cur_train = sel_leg_tr
                     st.info(tl("「発車表」タブの下部で {0} の詳細を確認できます。", sel_leg_tr))
         else:
@@ -500,7 +500,7 @@ def main():
             if emus_in_days:
                 dc1, dc2 = st.columns([2, 4])
                 pick_emu = dc1.selectbox(tl("車両履歴を調べる車両"), emus_in_days, key="day_emu_pick")
-                if dc2.button(tl("車両履歴を取得")):
+                if dc2.button(tl("車両履歴を取得"), key="w_auto_63"):
                     st.session_state.emu_query = pick_emu
                     with st.spinner(tl("{emu} の履歴を取得中…", emu=pick_emu)):
                         st.session_state.veh = core.vehicle_history(api, pick_emu, store)
@@ -516,7 +516,7 @@ def main():
         with vc2:
             st.write("")
             st.write("")
-            if st.button(tl("履歴を取得"), type="primary", use_container_width=True):
+            if st.button(tl("履歴を取得"), type="primary", use_container_width=True, key="w_auto_34"):
                 emu = core.emu_label(st.session_state.emu_query)
                 if emu:
                     st.session_state.emu_query = emu
@@ -530,7 +530,7 @@ def main():
                 tl("この車両の記録を保存"),
                 disabled=(st.session_state.veh is None),
                 use_container_width=True,
-            ):
+             key="w_auto_35"):
                 v = st.session_state.veh
                 store.add_chains(v["chains"], v["windows"])
                 st.success(
@@ -539,14 +539,14 @@ def main():
         with vc4:
             st.write("")
             st.write("")
-            if st.button(tl("ノートへ"), use_container_width=True):
+            if st.button(tl("ノートへ"), use_container_width=True, key="w_auto_36"):
                 st.session_state.note_kind = "vehicle"
                 st.session_state.note_ident = core.emu_label(st.session_state.emu_query)
                 st.info(tl("「ノート・連携」タブで編集できます。"))
         with vc5:
             st.write("")
             st.write("")
-            if st.button(tl("車両DBへ"), use_container_width=True):
+            if st.button(tl("車両DBへ"), use_container_width=True, key="w_auto_37"):
                 st.session_state.vdb_sel = core.emu_label(st.session_state.emu_query)
                 st.info(tl("「車両DB」タブで編集できます。"))
 
@@ -588,8 +588,8 @@ def main():
             day_choices = [r["day"] for r in v["rows"] if r["trains"]]
             if day_choices:
                 vd1, vd2 = st.columns([2, 4])
-                sel_vday = vd1.selectbox(tl("運用を表示・検索する日"), day_choices)
-                if vd2.button(tl("この日の運用を開く / 検索")):
+                sel_vday = vd1.selectbox(tl("運用を表示・検索する日"), day_choices, key="w_auto_64")
+                if vd2.button(tl("この日の運用を開く / 検索"), key="w_auto_65"):
                     r = next(x for x in v["rows"] if x["day"] == sel_vday)
                     if r["known"] and r["label"] in store.d["diagrams"]:
                         show_saved_diagram(
@@ -663,14 +663,14 @@ def main():
                 tl("操作する運用"),
                 saved_ids,
                 format_func=lambda x: store.d["diagrams"][x]["name"],
-            )
-            if sc2.button(tl("開く"), type="primary", use_container_width=True):
+             key="w_auto_38")
+            if sc2.button(tl("開く"), type="primary", use_container_width=True, key="w_auto_39"):
                 show_saved_diagram(store.d["diagrams"][sel_did], tl("保存済みの運用を表示しています。"))
                 st.rerun()
-            if sc3.button(tl("削除"), use_container_width=True):
+            if sc3.button(tl("削除"), use_container_width=True, key="w_auto_40"):
                 store.delete(sel_did)
                 st.rerun()
-            if sc4.button(tl("ノート・連携へ"), use_container_width=True):
+            if sc4.button(tl("ノート・連携へ"), use_container_width=True, key="w_auto_41"):
                 st.session_state.note_kind = "diagram"
                 st.session_state.note_ident = sel_did
                 st.info(tl("「ノート・連携」タブで編集できます。"))
@@ -734,8 +734,8 @@ def main():
 
         if trows:
             ta1, ta2 = st.columns([2, 4])
-            sel_tr13 = ta1.selectbox(tl("開く / 検索する列車"), [r[tl("列車")] for r in trows])
-            if ta2.button(tl("この列車の運用を開く / 検索")):
+            sel_tr13 = ta1.selectbox(tl("開く / 検索する列車"), [r[tl("列車")] for r in trows], key="w_auto_42")
+            if ta2.button(tl("この列車の運用を開く / 検索"), key="w_auto_43"):
                 did = tl_dg_map.get(sel_tr13, "")
                 d = store.d["diagrams"].get(did) if did else None
                 if d:
@@ -750,7 +750,7 @@ def main():
         with store.lock:
             line_names = sorted({r.get("name") or eid[:8] for eid, r in store.cache_dict("rails").items()})
         bc1, bc2, bc3, bc4, bc5, bc6, bc7 = st.columns([1.5, 1.5, 1.3, 1.2, 1.3, 1.1, 1.5])
-        vline = bc1.selectbox(tl("路線"), [tl("(すべて)")] + line_names)
+        vline = bc1.selectbox(tl("路線"), [tl("(すべて)")] + line_names, key="w_auto_14")
 
         st_names = [r["name"] for r in boards.stations() if r["loaded"]]
         if vline != tl("(すべて)"):
@@ -766,18 +766,18 @@ def main():
             st_names = [boards.boards[k]["station"] for k in kids if k in boards.boards]
 
         default_idx = st_names.index(tl("深圳")) if tl("深圳") in st_names else 0
-        vst = bc2.selectbox(tl("駅"), st_names, index=default_idx if st_names else None)
+        vst = bc2.selectbox(tl("駅"), st_names, index=default_idx if st_names else None, key="w_auto_15")
         vdir = bc3.selectbox(
             tl("発着"), [tl("すべて"), tl("発"), tl("着"), tl("当駅始発"), tl("当駅終着"), tl("途中停車")]
-        )
+        , key="w_auto_16")
 
         kid = next((k for k, b in boards.boards.items() if b["station"] == vst), None) if vst else None
         raw_board_rows = boards.view(kid) if kid else []
         vsvc_opts = [tl("すべて")] + sorted({core.train_type(r["train"]) for r in raw_board_rows})
-        vsvc = bc4.selectbox(tl("種別"), vsvc_opts)
-        vchk = bc5.selectbox(tl("照合"), [tl("すべて"), tl("未照合"), tl("照合済"), tl("記録なし")])
-        vtime = bc6.text_input(tl("時刻から"), placeholder="08:00")
-        vq = bc7.text_input(tl("検索"), placeholder="G / 駅名")
+        vsvc = bc4.selectbox(tl("種別"), vsvc_opts, key="w_auto_17")
+        vchk = bc5.selectbox(tl("照合"), [tl("すべて"), tl("未照合"), tl("照合済"), tl("記録なし")], key="w_auto_18")
+        vtime = bc6.text_input(tl("時刻から"), placeholder="08:00", key="w_auto_19")
+        vq = bc7.text_input(tl("検索"), placeholder="G / 駅名", key="w_auto_20")
 
         view_rows = []
         board_table_rows = []
@@ -831,8 +831,8 @@ def main():
             )
 
         bb1, bb2, bb3 = st.columns([2.2, 2, 3])
-        skip_chk = bb2.checkbox(tl("照合済み・記録なしは飛ばす"), value=True)
-        if bb1.button(tl("表示中の列車を一括照合(自動保存)"), use_container_width=True):
+        skip_chk = bb2.checkbox(tl("照合済み・記録なしは飛ばす"), value=True, key="w_auto_21")
+        if bb1.button(tl("表示中の列車を一括照合(自動保存)"), use_container_width=True, key="w_auto_22"):
             trains_batch = list(dict.fromkeys(r["train"] for r in view_rows))
             if not trains_batch:
                 st.warning(tl("照合する列車がありません。"))
@@ -878,21 +878,21 @@ def main():
                 if st.session_state.cur_train in board_trains
                 else 0
             )
-            sel_tr = st.selectbox(tl("詳細を表示する列車"), board_trains, index=cur_idx)
+            sel_tr = st.selectbox(tl("詳細を表示する列車"), board_trains, index=cur_idx, key="w_auto_44")
             st.session_state.cur_train = sel_tr
 
             da1, da2, da3, da4, da5 = st.columns(5)
-            if da1.button(tl("この列車の運用を検索"), use_container_width=True):
+            if da1.button(tl("この列車の運用を検索"), use_container_width=True, key="w_auto_45"):
                 st.session_state.train_no = sel_tr
                 run_search(api, store, boards)
                 st.rerun()
-            if da2.button(tl("充当履歴を取得"), use_container_width=True):
+            if da2.button(tl("充当履歴を取得"), use_container_width=True, key="w_auto_46"):
                 with st.spinner(tl("{no} の充当履歴を取得中…", no=sel_tr)):
                     st.session_state[f"tr_hist_{sel_tr}"] = api.train(sel_tr)
-            if da3.button(tl("停車駅を再取得"), use_container_width=True):
+            if da3.button(tl("停車駅を再取得"), use_container_width=True, key="w_auto_47"):
                 with st.spinner(tl("停車駅を取得中…")):
                     core.get_route(sel_tr, boards, store, force=True)
-            if da4.button(tl("経由路線を推測"), use_container_width=True):
+            if da4.button(tl("経由路線を推測"), use_container_width=True, key="w_auto_48"):
                 with st.spinner(tl("経由路線を推測中…")):
                     rt = core.get_route(sel_tr, boards, store)
                     lres = core.infer_train_lines(rt, store)
@@ -904,7 +904,7 @@ def main():
                     else:
                         ltxt = tl("経由路線: 推測できませんでした")
                     st.session_state.lines_text[sel_tr] = ltxt
-            if da5.button(tl("ノートへ"), use_container_width=True):
+            if da5.button(tl("ノートへ"), use_container_width=True, key="w_auto_49"):
                 st.session_state.note_kind = "train"
                 st.session_state.note_ident = sel_tr
                 st.info(tl("「ノート・連携」タブで編集できます。"))
@@ -963,7 +963,7 @@ def main():
     # ============================================================ TAB 7: 本日の充当
     with tabs[6]:
         td1, td2, td3 = st.columns([2.2, 2, 4])
-        if td1.button(tl("本日の充当を更新(保存済みの全運用)"), type="primary", use_container_width=True):
+        if td1.button(tl("本日の充当を更新(保存済みの全運用)"), type="primary", use_container_width=True, key="w_auto_23"):
             with store.lock:
                 diagrams_all = list(store.d["diagrams"].values())
             if not diagrams_all:
@@ -1118,15 +1118,15 @@ def main():
                 list(KINDS.keys()),
                 index=list(KINDS.keys()).index(st.session_state.note_kind),
                 format_func=lambda k: KINDS[k],
-            )
+             key="w_auto_50")
             st.session_state.note_kind = rk
-            rident = st.text_input(tl("対象(運用・列車・車両)"), value=st.session_state.note_ident)
+            rident = st.text_input(tl("対象(運用・列車・車両)"), value=st.session_state.note_ident, key="w_auto_51")
             ident_norm = core.diagram_id(rident.strip()) if rk == "diagram" else rident.strip()
             st.session_state.note_ident = ident_norm
 
             if ident_norm:
                 nt_cur = store.get_note(rk, ident_norm)
-                note_body = st.text_area(tl("ノート"), value=nt_cur["text"] if nt_cur else "", height=140)
+                note_body = st.text_area(tl("ノート"), value=nt_cur["text"] if nt_cur else "", height=140, key="w_auto_66")
                 stable_val = ""
                 next_val = ""
                 if rk == "diagram":
@@ -1135,15 +1135,15 @@ def main():
                     st.caption(
                         tl("自動: 出庫 {0} / 入庫 {1}", m_cur.get("start") or "—", m_cur.get("stable_auto") or "—")
                     )
-                    stable_val = st.text_input(tl("入庫駅"), value=lk_cur.get("stable", ""))
+                    stable_val = st.text_input(tl("入庫駅"), value=lk_cur.get("stable", ""), key="w_auto_77")
                     nxt_opts = [tl("(自動: 実績)")] + [d["name"] for _, d in diagrams_list]
                     cur_nxt = lk_cur.get("next") or tl("(自動: 実績)")
                     if cur_nxt not in nxt_opts:
                         nxt_opts.append(cur_nxt)
-                    next_val = st.selectbox(tl("翌日の運用"), nxt_opts, index=nxt_opts.index(cur_nxt))
+                    next_val = st.selectbox(tl("翌日の運用"), nxt_opts, index=nxt_opts.index(cur_nxt), key="w_auto_78")
 
                 nb1, nb2 = st.columns(2)
-                if nb1.button(tl("保存"), type="primary", use_container_width=True):
+                if nb1.button(tl("保存"), type="primary", use_container_width=True, key="w_auto_67"):
                     store.set_note(rk, ident_norm, note_body, flush=False)
                     if rk == "diagram":
                         store.set_link(
@@ -1155,7 +1155,7 @@ def main():
                     store.flush()
                     st.success(tl("ノート・連携を保存しました: {0} {ident}", KINDS[rk], ident=ident_norm))
                     st.rerun()
-                if nb2.button(tl("ノートと連携を消す"), use_container_width=True):
+                if nb2.button(tl("ノートと連携を消す"), use_container_width=True, key="w_auto_68"):
                     store.set_note(rk, ident_norm, "", flush=False)
                     if rk == "diagram":
                         store.set_link(ident_norm, "", "", flush=False)
@@ -1173,14 +1173,14 @@ def main():
             models = sorted({(db.get(e) or {}).get("model") or core.emu_model(e) for e in known})
 
             vf1, vf2, vf3 = st.columns([1.5, 1.5, 2])
-            fd = vf1.selectbox(tl("所属"), [tl("すべて"), tl("(未登録)")] + depots)
-            fm = vf2.selectbox(tl("形式"), [tl("すべて")] + models)
-            fq = vf3.text_input(tl("検索"), placeholder="CR400 / 動車所")
+            fd = vf1.selectbox(tl("所属"), [tl("すべて"), tl("(未登録)")] + depots, key="w_auto_52")
+            fm = vf2.selectbox(tl("形式"), [tl("すべて")] + models, key="w_auto_53")
+            fq = vf3.text_input(tl("検索"), placeholder="CR400 / 動車所", key="w_auto_54")
 
             # Bulk, Site, CSV tools
             vb1, vb2, vb3, vb4 = st.columns(4)
             with vb1.popover(tl("まとめて登録…"), use_container_width=True):
-                b_txt = st.text_area(tl("車両一覧(空白・改行・カンマ区切り)"), height=100)
+                b_txt = st.text_area(tl("車両一覧(空白・改行・カンマ区切り)"), height=100, key="w_auto_69")
                 b_dep = st.text_input(tl("所属(動車所)"), key="bulk_dep")
                 b_bur = st.text_input(tl("路局"), key="bulk_bur")
                 b_car = st.text_input(tl("両数"), key="bulk_car")
@@ -1198,10 +1198,10 @@ def main():
 
             with vb2.popover(tl("サイトから取得…"), use_container_width=True):
                 kinds = list(core.PASSEARCH_KINDS.items())
-                sk_label = st.selectbox(tl("検索の種類"), [n for _, n in kinds])
-                sk_kw = st.text_input(tl("キーワード"), placeholder="CR200J / 济南局集团")
-                sk_ov = st.checkbox(tl("既存の路局・所属・両数を上書き"))
-                sk_fc = st.checkbox(tl("キャッシュを使わず再取得"))
+                sk_label = st.selectbox(tl("検索の種類"), [n for _, n in kinds], key="w_auto_70")
+                sk_kw = st.text_input(tl("キーワード"), placeholder="CR200J / 济南局集团", key="w_auto_71")
+                sk_ov = st.checkbox(tl("既存の路局・所属・両数を上書き"), key="w_auto_72")
+                sk_fc = st.checkbox(tl("キャッシュを使わず再取得"), key="w_auto_73")
                 if st.button(tl("取得"), key="site_fetch"):
                     kind = next(k for k, n in kinds if n == sk_label)
                     with st.spinner(tl("車両DBのサイトから取得中…")):
@@ -1219,8 +1219,8 @@ def main():
                     st.rerun()
 
             with vb3.popover(tl("CSV読込…"), use_container_width=True):
-                up_csv = st.file_uploader(tl("車両DB CSV"), type=["csv"])
-                if up_csv and st.button(tl("インポート実行")):
+                up_csv = st.file_uploader(tl("車両DB CSV"), type=["csv"], key="w_auto_74")
+                if up_csv and st.button(tl("インポート実行"), key="w_auto_79"):
                     imp_r = core.import_vehicles_csv(store, up_csv.getvalue().decode("utf-8-sig"))
                     st.success(
                         tl("読み込みました: 新規 {0}両・更新 {1}両・飛ばした行 {2}", imp_r["new"], imp_r["updated"], imp_r["skipped"])
@@ -1233,7 +1233,7 @@ def main():
                 file_name="vehicles.csv",
                 mime="text/csv",
                 use_container_width=True,
-            )
+             key="w_auto_55")
 
             vdb_rows = []
             filtered_emus = []
@@ -1290,16 +1290,16 @@ def main():
                         if st.session_state.vdb_sel in edit_choices
                         else 0
                     )
-                    sel_emu = st.selectbox(tl("編集する車両"), edit_choices, index=idx_v)
+                    sel_emu = st.selectbox(tl("編集する車両"), edit_choices, index=idx_v, key="w_auto_80")
                     st.session_state.vdb_sel = sel_emu
                     v_cur = store.get_vehicle(sel_emu) or {}
-                    e_mod = st.text_input(tl("形式"), value=v_cur.get("model") or core.emu_model(sel_emu))
-                    e_dep = st.text_input(tl("所属(動車所)"), value=v_cur.get("depot", ""))
-                    e_bur = st.text_input(tl("路局"), value=v_cur.get("bureau", ""))
-                    e_car = st.text_input(tl("両数"), value=v_cur.get("cars", ""))
-                    e_sin = st.text_input(tl("配属日"), value=v_cur.get("since", ""))
-                    e_tag = st.text_input(tl("タグ"), value=v_cur.get("tags", ""))
-                    e_not = st.text_area(tl("備考"), value=v_cur.get("note", ""), height=80)
+                    e_mod = st.text_input(tl("形式"), value=v_cur.get("model") or core.emu_model(sel_emu), key="w_auto_81")
+                    e_dep = st.text_input(tl("所属(動車所)"), value=v_cur.get("depot", ""), key="w_auto_82")
+                    e_bur = st.text_input(tl("路局"), value=v_cur.get("bureau", ""), key="w_auto_83")
+                    e_car = st.text_input(tl("両数"), value=v_cur.get("cars", ""), key="w_auto_84")
+                    e_sin = st.text_input(tl("配属日"), value=v_cur.get("since", ""), key="w_auto_85")
+                    e_tag = st.text_input(tl("タグ"), value=v_cur.get("tags", ""), key="w_auto_86")
+                    e_not = st.text_area(tl("備考"), value=v_cur.get("note", ""), height=80, key="w_auto_87")
 
                     eb1, eb2 = st.columns(2)
                     if eb1.button(tl("保存"), key="vdb_save_btn", type="primary", use_container_width=True):
@@ -1323,14 +1323,14 @@ def main():
 
         with sub_rules:
             rc1, rc2, rc3, rc4, rc5 = st.columns([1.2, 1.5, 1.8, 2, 1.5])
-            rk_type = rc1.selectbox(tl("種類"), ["train", "diagram"], format_func=lambda x: tl("列車") if x == "train" else tl("運用"))
-            rk_target = rc2.text_input(tl("対象"))
-            rk_depot = rc3.text_input(tl("所属"))
-            rk_note = rc4.text_input(tl("メモ"))
+            rk_type = rc1.selectbox(tl("種類"), ["train", "diagram"], format_func=lambda x: tl("列車") if x == "train" else tl("運用"), key="w_auto_56")
+            rk_target = rc2.text_input(tl("対象"), key="w_auto_57")
+            rk_depot = rc3.text_input(tl("所属"), key="w_auto_58")
+            rk_note = rc4.text_input(tl("メモ"), key="w_auto_59")
             with rc5:
                 st.write("")
                 st.write("")
-                if st.button(tl("追加・更新"), use_container_width=True):
+                if st.button(tl("追加・更新"), use_container_width=True, key="w_auto_75"):
                     tgt = rk_target.strip().upper() if rk_type == "train" else core.diagram_id(rk_target)
                     if tgt and rk_depot.strip():
                         store.set_rule(rk_type, tgt, rk_depot.strip(), rk_note)
@@ -1394,34 +1394,34 @@ def main():
         st.dataframe(pd.DataFrame(st_rows), use_container_width=True, hide_index=True)
 
         kid_map = {r["kid"]: f"{r['name']} ({r['kid'][:8]})" for r in st_list}
-        sel_kids = st.multiselect(tl("操作する駅を選択(複数可)"), list(kid_map.keys()), format_func=lambda k: kid_map[k])
+        sel_kids = st.multiselect(tl("操作する駅を選択(複数可)"), list(kid_map.keys()), format_func=lambda k: kid_map[k], key="w_auto_24")
 
         sb1, sb2, sb3, sb4, sb5, sb6 = st.columns(6)
-        if sb1.button(tl("選択した駅を取得/更新"), type="primary", use_container_width=True):
+        if sb1.button(tl("選択した駅を取得/更新"), type="primary", use_container_width=True, key="w_auto_25"):
             if sel_kids:
                 fetch_boards_sync(boards, sel_kids)
                 st.rerun()
-        if sb2.button(tl("使用 ON/OFF"), use_container_width=True):
+        if sb2.button(tl("使用 ON/OFF"), use_container_width=True, key="w_auto_26"):
             for k in sel_kids:
                 b = boards.boards.get(k)
                 if b:
                     boards.set_enabled(k, not b.get("enabled", True))
             st.rerun()
-        if sb3.button(tl("取得済みを削除"), use_container_width=True):
+        if sb3.button(tl("取得済みを削除"), use_container_width=True, key="w_auto_27"):
             for k in sel_kids:
                 if k in boards.boards:
                     boards.remove(k)
             st.rerun()
 
         with sb4.popover(tl("駅名で検索して追加…"), use_container_width=True):
-            skw = st.text_input(tl("駅名(例: 常平)"))
+            skw = st.text_input(tl("駅名(例: 常平)"), key="w_auto_60")
             if st.button(tl("検索"), key="st_search_btn") and skw.strip():
                 with st.spinner(tl("「{0}」を検索中…", skw.strip())):
                     st.session_state.station_search_res = core.search_stations(skw.strip())
             if st.session_state.station_search_res:
                 sres = st.session_state.station_search_res
                 smap = {r["kid"]: f"{r['name']} ({r['kid'][:8]})" for r in sres}
-                spicked = st.multiselect(tl("追加する駅"), list(smap.keys()), format_func=lambda k: smap[k])
+                spicked = st.multiselect(tl("追加する駅"), list(smap.keys()), format_func=lambda k: smap[k], key="w_auto_76")
                 if st.button(tl("追加して取得"), key="st_add_picked") and spicked:
                     for r in sres:
                         if r["kid"] in spicked:
@@ -1431,7 +1431,7 @@ def main():
                     st.rerun()
 
         with sb5.popover(tl("駅ID/URLで追加…"), use_container_width=True):
-            raw_kid = st.text_input(tl("駅ID(32桁)またはURL"))
+            raw_kid = st.text_input(tl("駅ID(32桁)またはURL"), key="w_auto_61")
             if st.button(tl("追加して取得"), key="st_add_url"):
                 kid_parsed = core.BoardSet.parse_kid(raw_kid)
                 if not kid_parsed:
@@ -1449,7 +1449,7 @@ def render_line_selector(store, boards):
     name2kid = {}
     for r in boards.stations():
         name2kid.setdefault(r["name"], r["kid"])
-    base_st = st.selectbox(tl("基準の駅"), list(name2kid.keys()))
+    base_st = st.selectbox(tl("基準の駅"), list(name2kid.keys()), key="w_auto_1")
     if st.button(tl("路線を調べる"), key="find_lines_btn") and base_st:
         res = core.get_station_lines(name2kid[base_st], store)
         st.session_state.line_dialog_lines = res["lines"]
@@ -1468,7 +1468,7 @@ def render_line_selector(store, boards):
 
     if st.session_state.line_dialog_lines:
         l_opts = {l["eid"]: l["name"] for l in st.session_state.line_dialog_lines if l["eid"]}
-        sel_eid = st.selectbox(tl("路線を選択"), list(l_opts.keys()), format_func=lambda e: l_opts[e])
+        sel_eid = st.selectbox(tl("路線を選択"), list(l_opts.keys()), format_func=lambda e: l_opts[e], key="w_auto_28")
         if st.button(tl("この路線の駅一覧を取得"), key="load_line_sts"):
             r = core.get_line(sel_eid, store)
             st.session_state.line_dialog_stations = r["stations"]
@@ -1477,7 +1477,7 @@ def render_line_selector(store, boards):
     if st.session_state.line_dialog_stations:
         sts_with_id = [x for x in st.session_state.line_dialog_stations if x["kid"]]
         st_opts = {x["kid"]: f"{x['name']} ({x['mileage']})" for x in sts_with_id}
-        picked_kids = st.multiselect(tl("取得する駅"), list(st_opts.keys()), format_func=lambda k: st_opts[k])
+        picked_kids = st.multiselect(tl("取得する駅"), list(st_opts.keys()), format_func=lambda k: st_opts[k], key="w_auto_29")
         if st.button(tl("選んだ駅の発着表を取得"), key="fetch_line_sts") and picked_kids:
             for x in sts_with_id:
                 if x["kid"] in picked_kids:
@@ -1492,13 +1492,13 @@ def render_settings_popover(store):
     vs = {}
     for cat, label in core.CATEGORY_LABELS.items():
         vs[cat] = st.number_input(f"{label} ({tl('時間')})", value=float(s.hours(cat)), min_value=0.0, key=f"set_{cat}")
-    v_int = st.number_input(f"{tl('最小間隔')} ({tl('秒')})", value=float(s.d["interval"]), min_value=0.0, step=0.1)
-    v_xl = st.number_input(f"{tl('Excel日数')}", value=int(s.d.get("excel_days", 31)), min_value=0, step=1)
-    v_wk = st.number_input(tl("一括照合並行数"), value=int(s.d.get("batch_workers", 4)), min_value=1, max_value=16, step=1)
-    v_sh = st.number_input(f"{tl('所属(原則)割合')} (%)", value=float(s.d.get("depot_share", 0.6) * 100), min_value=10.0, max_value=100.0)
-    v_dm = st.number_input(tl("所属(原則)最小件数"), value=int(s.d.get("depot_min", 3)), min_value=1, max_value=100, step=1)
-    v_off = st.checkbox(tl("保存データだけを使う(通信しない)"), value=bool(s.d["offline"]))
-    v_alw = st.checkbox(tl("保存データがあっても、いつも通信する"), value=bool(s.d["always_network"]))
+    v_int = st.number_input(f"{tl('最小間隔')} ({tl('秒')})", value=float(s.d["interval"]), min_value=0.0, step=0.1, key="w_auto_2")
+    v_xl = st.number_input(f"{tl('Excel日数')}", value=int(s.d.get("excel_days", 31)), min_value=0, step=1, key="w_auto_3")
+    v_wk = st.number_input(tl("一括照合並行数"), value=int(s.d.get("batch_workers", 4)), min_value=1, max_value=16, step=1, key="w_auto_4")
+    v_sh = st.number_input(f"{tl('所属(原則)割合')} (%)", value=float(s.d.get("depot_share", 0.6) * 100), min_value=10.0, max_value=100.0, key="w_auto_5")
+    v_dm = st.number_input(tl("所属(原則)最小件数"), value=int(s.d.get("depot_min", 3)), min_value=1, max_value=100, step=1, key="w_auto_6")
+    v_off = st.checkbox(tl("保存データだけを使う(通信しない)"), value=bool(s.d["offline"]), key="w_auto_7")
+    v_alw = st.checkbox(tl("保存データがあっても、いつも通信する"), value=bool(s.d["always_network"]), key="w_auto_8")
 
     if st.button(tl("保存"), key="save_settings_btn", type="primary"):
         s.d["max_age_hours"].update({c: float(v) for c, v in vs.items()})
