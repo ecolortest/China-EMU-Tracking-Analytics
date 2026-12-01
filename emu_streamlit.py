@@ -157,6 +157,10 @@ def run_search(api, store, boards, force=False):
             st.error(str(exc))
 
 
+def sync_dfilter(widget_key: str):
+    st.session_state.dfilter = st.session_state[widget_key]
+
+
 def depot_pass(principal: str, others: list) -> bool:
     f = (st.session_state.dfilter or "").strip()
     if f in ("", DEPOT_ALL):
@@ -601,7 +605,15 @@ def main():
     with tabs[3]:
         fc1, fc2, fc3 = st.columns([2, 3, 2])
         with fc1:
-            st.selectbox(tl("所属で絞り込み"), depot_options, key="dfilter")
+            idx_d4 = depot_options.index(st.session_state.dfilter) if st.session_state.dfilter in depot_options else 0
+            st.selectbox(
+                tl("所属で絞り込み"),
+                depot_options,
+                index=idx_d4,
+                key="dfilter_saved",
+                on_change=sync_dfilter,
+                args=("dfilter_saved",),
+            )
         with fc2:
             st.write("")
             st.write("")
@@ -668,7 +680,15 @@ def main():
         tc1, tc2, tc3, tc4, tc5 = st.columns([1.5, 1.2, 2, 1.8, 1.5])
         tq = tc1.text_input(tl("列車・運用"), key="tl_q")
         tscope = tc3.selectbox(tl("範囲"), [TL_DG, TL_ALL], key="tl_scope")
-        st.selectbox(tl("所属"), depot_options, key="dfilter", label_visibility="collapsed")
+        idx_d5 = depot_options.index(st.session_state.dfilter) if st.session_state.dfilter in depot_options else 0
+        tc4.selectbox(
+            tl("所属"),
+            depot_options,
+            index=idx_d5,
+            key="dfilter_trains",
+            on_change=sync_dfilter,
+            args=("dfilter_trains",),
+        )
 
         trows_raw = core.build_train_list(
             store, boards, core.NET.cache, "all" if tscope == TL_ALL else "diagram"
@@ -958,7 +978,16 @@ def main():
                 prog.empty()
                 st.rerun()
 
-        td2.selectbox(tl("所属"), depot_options, key="dfilter", label_visibility="collapsed")
+        idx_d7 = depot_options.index(st.session_state.dfilter) if st.session_state.dfilter in depot_options else 0
+        td2.selectbox(
+            tl("所属"),
+            depot_options,
+            index=idx_d7,
+            key="dfilter_today",
+            on_change=sync_dfilter,
+            args=("dfilter_today",),
+            label_visibility="collapsed",
+        )
         td3.caption(tl("運用に今日すでに充当記録のある列車があれば、同じ運用の他の列車の車両を推定します。"))
 
         with store.lock:
