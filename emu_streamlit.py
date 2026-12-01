@@ -549,9 +549,12 @@ def main():
                 pick_emu = dc1.selectbox(tl("車両履歴を調べる車両"), emus_in_days, key="day_emu_pick")
                 if dc2.button(tl("車両履歴を取得"), key="w_auto_63"):
                     st.session_state.emu_query = pick_emu
-                    with st.spinner(tl("{emu} の履歴を取得中…", emu=pick_emu)):
-                        st.session_state.veh = core.vehicle_history(api, pick_emu, store)
-                    st.rerun()
+                    try:
+                        with st.spinner(tl("{emu} の履歴を取得中…", emu=pick_emu)):
+                            st.session_state.veh = core.vehicle_history(api, pick_emu, store)
+                        st.rerun()
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(str(exc))
         else:
             st.info(tl("日別の充当データがありません。"))
 
@@ -567,9 +570,12 @@ def main():
                 emu = core.emu_label(st.session_state.emu_query)
                 if emu:
                     st.session_state.emu_query = emu
-                    with st.spinner(tl("{emu} の履歴を取得中…", emu=emu)):
-                        st.session_state.veh = core.vehicle_history(api, emu, store)
-                    st.rerun()
+                    try:
+                        with st.spinner(tl("{emu} の履歴を取得中…", emu=emu)):
+                            st.session_state.veh = core.vehicle_history(api, emu, store)
+                        st.rerun()
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(str(exc))
         with vc3:
             st.write("")
             st.write("")
@@ -885,18 +891,23 @@ def main():
                 st.warning(tl("照合する列車がありません。"))
             else:
                 days = max(1, min(30, int(st.session_state.days or 10)))
-                with st.spinner(tl("一括照合を実行中… ({0}本)", len(trains_batch))):
-                    bst = core.batch_check(api, trains_batch, store, boards, days, skip_chk)
-                st.success(
-                    tl(
-                        "保存 {0}件 / 飛ばし {1} / 車両記録なし {2} / 列車記録なし {3} / 通信エラー {4}",
-                        bst["saved"],
-                        bst["skipped"],
-                        bst["novehicle"],
-                        bst["notrain"],
-                        bst["error"],
+                try:
+                    with st.spinner(tl("一括照合を実行中… ({0}本)", len(trains_batch))):
+                        bst = core.batch_check(api, trains_batch, store, boards, days, skip_chk)
+                except Exception as exc:  # noqa: BLE001
+                    st.error(str(exc))
+                    bst = None
+                if bst:
+                    st.success(
+                        tl(
+                            "保存 {0}件 / 飛ばし {1} / 車両記録なし {2} / 列車記録なし {3} / 通信エラー {4}",
+                            bst["saved"],
+                            bst["skipped"],
+                            bst["novehicle"],
+                            bst["notrain"],
+                            bst["error"],
+                        )
                     )
-                )
         if kid:
             bb3.caption(
                 tl(
@@ -934,23 +945,32 @@ def main():
                 run_search(api, store, boards)
                 st.rerun()
             if da2.button(tl("充当履歴を取得"), use_container_width=True, key="w_auto_46"):
-                with st.spinner(tl("{no} の充当履歴を取得中…", no=sel_tr)):
-                    st.session_state[f"tr_hist_{sel_tr}"] = api.train(sel_tr)
+                try:
+                    with st.spinner(tl("{no} の充当履歴を取得中…", no=sel_tr)):
+                        st.session_state[f"tr_hist_{sel_tr}"] = api.train(sel_tr)
+                except Exception as exc:  # noqa: BLE001
+                    st.error(str(exc))
             if da3.button(tl("停車駅を再取得"), use_container_width=True, key="w_auto_47"):
-                with st.spinner(tl("停車駅を取得中…")):
-                    core.get_route(sel_tr, boards, store, force=True)
+                try:
+                    with st.spinner(tl("停車駅を取得中…")):
+                        core.get_route(sel_tr, boards, store, force=True)
+                except Exception as exc:  # noqa: BLE001
+                    st.error(str(exc))
             if da4.button(tl("経由路線を推測"), use_container_width=True, key="w_auto_48"):
-                with st.spinner(tl("経由路線を推測中…")):
-                    rt = core.get_route(sel_tr, boards, store)
-                    lres = core.infer_train_lines(rt, store)
-                    if lres["lines"]:
-                        ltxt = tl("経由路線(推測): ") + " → ".join(
-                            tl("{0}({1}〜{2} {3}駅)", l["name"], l["stops"][0], l["stops"][-1], len(l["stops"]))
-                            for l in lres["lines"]
-                        )
-                    else:
-                        ltxt = tl("経由路線: 推測できませんでした")
-                    st.session_state.lines_text[sel_tr] = ltxt
+                try:
+                    with st.spinner(tl("経由路線を推測中…")):
+                        rt = core.get_route(sel_tr, boards, store)
+                        lres = core.infer_train_lines(rt, store)
+                        if lres["lines"]:
+                            ltxt = tl("経由路線(推測): ") + " → ".join(
+                                tl("{0}({1}〜{2} {3}駅)", l["name"], l["stops"][0], l["stops"][-1], len(l["stops"]))
+                                for l in lres["lines"]
+                            )
+                        else:
+                            ltxt = tl("経由路線: 推測できませんでした")
+                        st.session_state.lines_text[sel_tr] = ltxt
+                except Exception as exc:  # noqa: BLE001
+                    st.error(str(exc))
             if da5.button(tl("ノートへ"), use_container_width=True, key="w_auto_49"):
                 st.session_state.note_kind = "train"
                 st.session_state.note_ident = sel_tr
@@ -1018,12 +1038,16 @@ def main():
             else:
                 api.invalidate("train/")
                 prog = st.progress(0.0, text=tl("本日の充当を取得中…"))
-                for i, d in enumerate(diagrams_all, 1):
-                    prog.progress(i / len(diagrams_all), text=f"{i}/{len(diagrams_all)} {d['name']}")
-                    pred = core.predict_diagram_today(api, d)
-                    st.session_state.today_cache[d["id"]] = (time.time(), pred)
-                prog.empty()
-                st.rerun()
+                try:
+                    for i, d in enumerate(diagrams_all, 1):
+                        prog.progress(i / len(diagrams_all), text=f"{i}/{len(diagrams_all)} {d['name']}")
+                        pred = core.predict_diagram_today(api, d)
+                        st.session_state.today_cache[d["id"]] = (time.time(), pred)
+                    prog.empty()
+                    st.rerun()
+                except Exception as exc:  # noqa: BLE001
+                    prog.empty()
+                    st.error(str(exc))
 
         idx_d7 = depot_options.index(st.session_state.dfilter) if st.session_state.dfilter in depot_options else 0
         td2.selectbox(
@@ -1251,19 +1275,22 @@ def main():
                 sk_fc = st.checkbox(tl("キャッシュを使わず再取得"), key="w_auto_73")
                 if st.button(tl("取得"), key="site_fetch"):
                     kind = next(k for k, n in kinds if n == sk_label)
-                    with st.spinner(tl("車両DBのサイトから取得中…")):
-                        srows = core.fetch_passearch(kind, sk_kw.strip(), force=sk_fc)
-                        imp = core.import_passearch(store, srows, overwrite=sk_ov)
-                    st.success(
-                        tl(
-                            "車両DBに読み込みました: {0}両(新規 {1}・更新 {2}・変更なし {3})",
-                            len(srows),
-                            imp["new"],
-                            imp["updated"],
-                            imp["unchanged"],
+                    try:
+                        with st.spinner(tl("車両DBのサイトから取得中…")):
+                            srows = core.fetch_passearch(kind, sk_kw.strip(), force=sk_fc)
+                            imp = core.import_passearch(store, srows, overwrite=sk_ov)
+                        st.success(
+                            tl(
+                                "車両DBに読み込みました: {0}両(新規 {1}・更新 {2}・変更なし {3})",
+                                len(srows),
+                                imp["new"],
+                                imp["updated"],
+                                imp["unchanged"],
+                            )
                         )
-                    )
-                    st.rerun()
+                        st.rerun()
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(str(exc))
 
             with vb3.popover(tl("CSV読込…"), use_container_width=True):
                 up_csv = st.file_uploader(tl("車両DB CSV"), type=["csv"], key="w_auto_74")
@@ -1463,8 +1490,11 @@ def main():
         with sb4.popover(tl("駅名で検索して追加…"), use_container_width=True):
             skw = st.text_input(tl("駅名(例: 常平)"), key="w_auto_60")
             if st.button(tl("検索"), key="st_search_btn") and skw.strip():
-                with st.spinner(tl("「{0}」を検索中…", skw.strip())):
-                    st.session_state.station_search_res = core.search_stations(skw.strip())
+                try:
+                    with st.spinner(tl("「{0}」を検索中…", skw.strip())):
+                        st.session_state.station_search_res = core.search_stations(skw.strip())
+                except Exception as exc:  # noqa: BLE001
+                    st.error(str(exc))
             if st.session_state.station_search_res:
                 sres = st.session_state.station_search_res
                 smap = {r["kid"]: f"{r['name']} ({r['kid'][:8]})" for r in sres}
@@ -1498,28 +1528,37 @@ def render_line_selector(store, boards):
         name2kid.setdefault(r["name"], r["kid"])
     base_st = st.selectbox(tl("基準の駅"), list(name2kid.keys()), key="w_auto_1")
     if st.button(tl("路線を調べる"), key="find_lines_btn") and base_st:
-        res = core.get_station_lines(name2kid[base_st], store)
-        st.session_state.line_dialog_lines = res["lines"]
+        try:
+            res = core.get_station_lines(name2kid[base_st], store)
+            st.session_state.line_dialog_lines = res["lines"]
+        except Exception as exc:  # noqa: BLE001
+            st.error(str(exc))
 
     url_in = st.text_input(tl("路線/駅 URLまたはID"), key="line_url_in")
     if st.button(tl("開く"), key="open_line_url_btn") and url_in.strip():
         kind, ident = core.parse_ids(url_in)
         if ident:
-            if kind == "geo":
-                res = core.get_station_lines(ident, store)
-                st.session_state.line_dialog_lines = res["lines"]
-            else:
-                r = core.get_line(ident, store)
-                st.session_state.line_dialog_stations = r["stations"]
-                st.session_state.line_dialog_eid = ident
+            try:
+                if kind == "geo":
+                    res = core.get_station_lines(ident, store)
+                    st.session_state.line_dialog_lines = res["lines"]
+                else:
+                    r = core.get_line(ident, store)
+                    st.session_state.line_dialog_stations = r["stations"]
+                    st.session_state.line_dialog_eid = ident
+            except Exception as exc:  # noqa: BLE001
+                st.error(str(exc))
 
     if st.session_state.line_dialog_lines:
         l_opts = {l["eid"]: l["name"] for l in st.session_state.line_dialog_lines if l["eid"]}
         sel_eid = st.selectbox(tl("路線を選択"), list(l_opts.keys()), format_func=lambda e: l_opts[e], key="w_auto_28")
         if st.button(tl("この路線の駅一覧を取得"), key="load_line_sts"):
-            r = core.get_line(sel_eid, store)
-            st.session_state.line_dialog_stations = r["stations"]
-            st.session_state.line_dialog_eid = sel_eid
+            try:
+                r = core.get_line(sel_eid, store)
+                st.session_state.line_dialog_stations = r["stations"]
+                st.session_state.line_dialog_eid = sel_eid
+            except Exception as exc:  # noqa: BLE001
+                st.error(str(exc))
 
     if st.session_state.line_dialog_stations:
         sts_with_id = [x for x in st.session_state.line_dialog_stations if x["kid"]]
