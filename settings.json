@@ -1,0 +1,22 @@
+{
+ "lang": "ja",
+ "max_age_hours": {
+  "train": 48.0,
+  "train_today": 1.0,
+  "emu": 48.0,
+  "board": 24.0,
+  "route": 168.0,
+  "poi": 720.0,
+  "feature": 720.0,
+  "search": 720.0,
+  "vehicledb": 168.0,
+  "other": 24.0
+ },
+ "excel_days": 365,
+ "depot_share": 0.6,
+ "depot_min": 3,
+ "batch_workers": 4,
+ "interval": 0.1,
+ "offline": false,
+ "always_network": false
+}
